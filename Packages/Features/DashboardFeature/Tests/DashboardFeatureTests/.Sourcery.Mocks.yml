@@ -1,0 +1,12 @@
+# Mocks of the protocols that carry `sourcery: AutoMockable`, generated at build time into this test target, with the
+# AutoMockable.stencil beside this file (Sourcery's own, with two local patches: see ADR 0003).
+# The plugin supplies what to read and where to write; this says what to generate.
+templates:
+  - AutoMockable.stencil
+args:
+  autoMockableImports:
+    - SwiftUI
+    - NetworkingInterfaces
+    - PersistenceInterface
+  autoMockableTestableImports:
+    - DashboardFeature

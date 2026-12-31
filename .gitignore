@@ -1,0 +1,53 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Xcode: per-user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Xcode: build output
+build/
+DerivedData/
+*.xcresult
+
+# Swift Package Manager
+.build/
+.swiftpm/
+.netrc
+# Packages in this repo are local, so Package.resolved is only generated, never needed.
+# Remove the next line if you ever add a remote dependency and want reproducible versions.
+Package.resolved
+
+# CocoaPods / Carthage (not used here, ignored in case they are added)
+Pods/
+Carthage/Build/
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# Secrets and local config
+*.mobileprovision
+*.p12
+*.cer
+.env
+.env.*
+Secrets.xcconfig
+*.local.xcconfig
+
+# Editors and tools
+.idea/
+.vscode/
+.claude/settings.local.json
