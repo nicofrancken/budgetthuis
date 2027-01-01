@@ -9,8 +9,8 @@ struct URLSessionHTTPClientTests {
 
     // MARK: Request
 
-    @Test("the request reaches the session with its method, URL, headers, body and timeout")
-    func sendsTheRequest() async throws {
+    @Test("Send with request passes method URL headers body and timeout to session")
+    func sendWithRequestPassesMethodURLHeadersBodyAndTimeoutToSession() async throws {
         let seen = Seen()
         let sut = makeSut { request in
             seen.request = request
@@ -34,8 +34,8 @@ struct URLSessionHTTPClientTests {
         #expect(request.timeoutInterval == 5)
     }
 
-    @Test("a request without a timeout keeps the session's default")
-    func keepsTheDefaultTimeout() async throws {
+    @Test("Send without timeout keeps session default timeout")
+    func sendWithoutTimeoutKeepsSessionDefaultTimeout() async throws {
         let seen = Seen()
         let sut = makeSut { request in
             seen.request = request
@@ -50,8 +50,8 @@ struct URLSessionHTTPClientTests {
 
     // MARK: Response
 
-    @Test("the response carries the status code, the headers and the body")
-    func returnsTheResponse() async throws {
+    @Test("Send returns status code headers and body of response")
+    func sendReturnsStatusCodeHeadersAndBodyOfResponse() async throws {
         let sut = makeSut { request in
             (response(for: request.url!, status: 201, headers: ["X-Request-Id": "42"]), Data("created".utf8))
         }
@@ -63,8 +63,8 @@ struct URLSessionHTTPClientTests {
         #expect(result.body == Data("created".utf8))
     }
 
-    @Test("a status outside 200..<300 is a response, not an error")
-    func aFailureStatusIsAResponse() async throws {
+    @Test("Send with status outside success range returns response")
+    func sendWithStatusOutsideSuccessRangeReturnsResponse() async throws {
         let sut = makeSut { request in
             (response(for: request.url!, status: 503), Data("down".utf8))
         }
@@ -76,8 +76,8 @@ struct URLSessionHTTPClientTests {
         #expect(result.body == Data("down".utf8))
     }
 
-    @Test("an answer that is not an HTTP response is an invalid response")
-    func aNonHTTPAnswerIsInvalid() async {
+    @Test("Send with non HTTP answer throws invalid response")
+    func sendWithNonHTTPAnswerThrowsInvalidResponse() async {
         let sut = makeSut { request in
             (URLResponse(url: request.url!, mimeType: nil, expectedContentLength: 0, textEncodingName: nil), Data())
         }
@@ -89,8 +89,8 @@ struct URLSessionHTTPClientTests {
 
     // MARK: Errors
 
-    @Test("a cancelled request is .cancelled")
-    func cancelled() async {
+    @Test("Send when request is cancelled throws cancelled")
+    func sendWhenRequestIsCancelledThrowsCancelled() async {
         let sut = makeSut { _ in throw URLError(.cancelled) }
 
         await #expect(throws: HTTPError.cancelled) {
@@ -98,8 +98,8 @@ struct URLSessionHTTPClientTests {
         }
     }
 
-    @Test("a request that takes too long is .timedOut")
-    func timedOut() async {
+    @Test("Send when request takes too long throws timed out")
+    func sendWhenRequestTakesTooLongThrowsTimedOut() async {
         let sut = makeSut { _ in throw URLError(.timedOut) }
 
         await #expect(throws: HTTPError.timedOut) {
@@ -107,10 +107,10 @@ struct URLSessionHTTPClientTests {
         }
     }
 
-    @Test("any other URLError is a transport error that keeps the error", arguments: [
+    @Test("Send for each other URLError throws transport error with same code", arguments: [
         URLError.Code.notConnectedToInternet, .cannotFindHost, .networkConnectionLost, .badServerResponse,
     ])
-    func transport(code: URLError.Code) async {
+    func sendForEachOtherURLErrorThrowsTransportErrorWithSameCode(code: URLError.Code) async {
         let sut = makeSut { _ in throw URLError(code) }
 
         // URLSession adds its own user info to the error, so the code is what identifies it.

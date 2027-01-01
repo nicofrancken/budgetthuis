@@ -3,7 +3,8 @@ import Testing
 
 @MainActor
 struct MobileUsageViewTests {
-    @Test func loadsTheUsageWhenItAppears() async {
+    @Test("Mobile usage when screen appears loads usage once and shows content")
+    func mobileUsageWhenScreenAppearsLoadsUsageOnceAndShowsContent() async {
         let env = Environment()
         let hosted = HostedView(env.makeSut())
         #expect(await waitUntil { env.viewModel.state.phase != .loading })
@@ -11,7 +12,8 @@ struct MobileUsageViewTests {
         #expect(hosted.fittingSize.height > 0)
     }
 
-    @Test func showsTheLoadedUsage() async {
+    @Test("Mobile usage after load shows loaded usage")
+    func mobileUsageAfterLoadShowsLoadedUsage() async {
         let env = Environment()
         let hosted = HostedView(env.makeSut())
         let loaded = await waitUntil { env.viewModel.state.phase != .loading }

@@ -3,12 +3,14 @@ import Testing
 
 @MainActor
 struct MobileDataBundleDetailViewTests {
-    @Test func rendersABundleWithDailyUsage() {
+    @Test("Data bundle detail with daily usage renders content")
+    func dataBundleDetailWithDailyUsageRendersContent() {
         let hosted = HostedView(Environment().makeSut(MobileBundleDetailModel(totalText: "500 MB", days: [day("2027-01-03", "500 MB")])))
         #expect(hosted.fittingSize.height > 0)
     }
 
-    @Test func rendersABundleWithoutDailyUsage() {
+    @Test("Data bundle detail without daily usage renders content")
+    func dataBundleDetailWithoutDailyUsageRendersContent() {
         let hosted = HostedView(Environment().makeSut(MobileBundleDetailModel(totalText: "500 MB", days: [])))
         #expect(hosted.fittingSize.height > 0)
     }

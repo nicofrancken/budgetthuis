@@ -2,7 +2,8 @@ import Testing
 @testable import DashboardFeature
 
 struct UsageSectionModelTests {
-    @Test func aCardIsIdentifiedByItsBundleType() {
+    @Test("Id returns bundle type of card")
+    func idReturnsBundleTypeOfCard() {
         let sections = Environment().makeSut(bundles: [makeBundle(.data, used: 1, limit: 2), makeBundle(.calling, used: 1, limit: 2)])
         #expect(sections.map(\.id) == [.data, .calling])
     }

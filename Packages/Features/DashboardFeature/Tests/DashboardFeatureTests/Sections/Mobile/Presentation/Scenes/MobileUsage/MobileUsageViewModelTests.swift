@@ -4,18 +4,21 @@ import Testing
 
 @MainActor
 struct MobileUsageViewModelTests {
-    @Test func startsLoading() {
+    @Test("init sets loading state")
+    func initSetsLoadingState() {
         let env = Environment(.success(makeData()))
         #expect(env.makeSut().state == MobileUsageState(phase: .loading, error: nil))
     }
 
-    @Test func doesNotFetchUntilItIsAskedTo() {
+    @Test("init does not fetch mobile usage data")
+    func initDoesNotFetchMobileUsageData() {
         let env = Environment(.success(makeData()))
         _ = env.makeSut()
         #expect(env.repository.fetchMobileUsageDataCallsCount == 0)
     }
 
-    @Test func theSavedSelectionIsUsedWhenTheDataArrives() async {
+    @Test("Perform load with saved selection selects saved subscription")
+    func performLoadWithSavedSelectionSelectsSavedSubscription() async {
         let data = makeData(["a", "b"])
         let env = Environment(selectedID: "b", .success(data))
         let sut = env.makeSut()
@@ -23,7 +26,8 @@ struct MobileUsageViewModelTests {
         #expect(sut.state == MobileUsageState(phase: .loaded(overview(data, selecting: "b"))))
     }
 
-    @Test func firstLoadSucceeds() async {
+    @Test("Perform load without saved selection selects and saves first subscription")
+    func performLoadWithoutSavedSelectionSelectsAndSavesFirstSubscription() async {
         let data = makeData(["a", "b"])
         let env = Environment(.success(data))
         let sut = env.makeSut()
@@ -32,7 +36,8 @@ struct MobileUsageViewModelTests {
         #expect(env.savedSelectionIDs.last == "a")
     }
 
-    @Test func theLoadedStateHoldsTheTextTheScreenShows() async throws {
+    @Test("Perform load sets loaded state with screen text")
+    func performLoadSetsLoadedStateWithScreenText() async throws {
         let env = Environment(.success(makeData(["a", "b"])))
         let sut = env.makeSut()
         await sut.perform(.load)
@@ -46,14 +51,16 @@ struct MobileUsageViewModelTests {
         #expect(loaded.choices.map(\.id) == ["a", "b"])
     }
 
-    @Test func firstLoadFailureBecomesEmptyWithError() async {
+    @Test("Perform load when fetch fails sets empty state with error")
+    func performLoadWhenFetchFailsSetsEmptyStateWithError() async {
         let env = Environment(.failure(MobileUsageRepositoryError.offline))
         let sut = env.makeSut()
         await sut.perform(.load)
         #expect(sut.state == MobileUsageState(phase: .empty, error: MobileUsageRepositoryError.offline.message))
     }
 
-    @Test func retryClearsTheErrorAndRecovers() async {
+    @Test("Perform load after failed load clears error and sets loaded state")
+    func performLoadAfterFailedLoadClearsErrorAndSetsLoadedState() async {
         let data = makeData()
         let env = Environment(.failure(MobileUsageRepositoryError.server), .success(data))
         let sut = env.makeSut()
@@ -63,7 +70,8 @@ struct MobileUsageViewModelTests {
         #expect(sut.state == MobileUsageState(phase: .loaded(overview(data))))
     }
 
-    @Test func failedRefreshKeepsStaleDataAndSetsError() async {
+    @Test("Perform refresh when fetch fails keeps loaded data and sets error")
+    func performRefreshWhenFetchFailsKeepsLoadedDataAndSetsError() async {
         let data = makeData()
         let env = Environment(.success(data), .failure(MobileUsageRepositoryError.offline))
         let sut = env.makeSut()
@@ -72,7 +80,8 @@ struct MobileUsageViewModelTests {
         #expect(sut.state == MobileUsageState(phase: .loaded(overview(data)), error: MobileUsageRepositoryError.offline.message))
     }
 
-    @Test func refreshReplacesDataAndClearsError() async {
+    @Test("Perform refresh after failed refresh replaces data and clears error")
+    func performRefreshAfterFailedRefreshReplacesDataAndClearsError() async {
         let old = makeData(["a"])
         let new = makeData(["a", "b"])
         let env = Environment(.success(old), .failure(MobileUsageRepositoryError.offline), .success(new))
@@ -84,7 +93,8 @@ struct MobileUsageViewModelTests {
         #expect(sut.state == MobileUsageState(phase: .loaded(overview(new, selecting: "a"))))
     }
 
-    @Test func zeroSubscriptionsIsEmptyWithoutError() async {
+    @Test("Perform load with no subscriptions sets empty state without error")
+    func performLoadWithNoSubscriptionsSetsEmptyStateWithoutError() async {
         let env = Environment(selectedID: "a", .success(MobileUsageData(subscriptions: [])))
         let sut = env.makeSut()
         await sut.perform(.load)
@@ -92,7 +102,8 @@ struct MobileUsageViewModelTests {
         #expect(sut.state.overview == nil)
     }
 
-    @Test func refreshWhileEmptyCanBecomeLoaded() async {
+    @Test("Perform refresh when state is empty sets loaded state")
+    func performRefreshWhenStateIsEmptySetsLoadedState() async {
         let data = makeData()
         let env = Environment(.success(MobileUsageData(subscriptions: [])), .success(data))
         let sut = env.makeSut()
@@ -102,7 +113,8 @@ struct MobileUsageViewModelTests {
         #expect(sut.state.phase == .loaded(overview(data)))
     }
 
-    @Test func selectionIsSavedAndSurvivesRefresh() async {
+    @Test("Perform select subscription saves selection and keeps it after refresh")
+    func performSelectSubscriptionSavesSelectionAndKeepsItAfterRefresh() async {
         let env = Environment(.success(makeData(["a", "b"])))
         let sut = env.makeSut()
         await sut.perform(.load)
@@ -113,7 +125,8 @@ struct MobileUsageViewModelTests {
         #expect(sut.state.overview?.selected.id == "b")
     }
 
-    @Test func selectingASubscriptionReplacesTheOverviewWithThatSubscription() async {
+    @Test("Perform select subscription replaces overview with that subscription")
+    func performSelectSubscriptionReplacesOverviewWithThatSubscription() async {
         let data = makeData(["a", "b", "c"])
         let env = Environment(.success(data))
         let sut = env.makeSut()
@@ -123,7 +136,8 @@ struct MobileUsageViewModelTests {
         #expect(sut.state.overview?.choices.map(\.id) == ["a", "b", "c"])
     }
 
-    @Test func selectionFallsBackToFirstWhenSavedIDDisappears() async {
+    @Test("Perform load when saved subscription is missing selects first subscription")
+    func performLoadWhenSavedSubscriptionIsMissingSelectsFirstSubscription() async {
         let env = Environment(selectedID: "gone", .success(makeData(["a", "b"])))
         let sut = env.makeSut()
         await sut.perform(.load)
@@ -131,7 +145,8 @@ struct MobileUsageViewModelTests {
         #expect(env.savedSelectionIDs.last == "a")
     }
 
-    @Test func selectingACardOutputsTheBundleItShows() async {
+    @Test("Perform select bundle outputs selected bundle")
+    func performSelectBundleOutputsSelectedBundle() async {
         let data = makeBundle(.data, used: 500, limit: 7000, id: "data-1")
         let calling = makeBundle(.calling, used: 45, limit: nil, id: "calling-1")
         let env = Environment(.success(makeUsageData(bundles: [data, calling])))
@@ -142,7 +157,8 @@ struct MobileUsageViewModelTests {
         #expect(env.output.outputs == [.onBundleSelected(calling), .onBundleSelected(data)])
     }
 
-    @Test func selectingTheRenewalTileOutputsTheDayTheSelectedSubscriptionRenews() async {
+    @Test("Perform select renewal outputs renewal day of selected subscription")
+    func performSelectRenewalOutputsRenewalDayOfSelectedSubscription() async {
         let first = makeSubscription(id: "a", renewsAt: CalendarDay(year: 2027, month: 1, day: 20))
         let second = makeSubscription(id: "b", renewsAt: CalendarDay(year: 2027, month: 2, day: 3))
         let env = Environment(selectedID: "b", .success(MobileUsageData(subscriptions: [first, second])))
@@ -152,7 +168,8 @@ struct MobileUsageViewModelTests {
         #expect(env.output.outputs == [.onRenewalSelected(renewsAt: CalendarDay(year: 2027, month: 2, day: 3))])
     }
 
-    @Test func aBundleOfAnotherSubscriptionIsNotFound() async {
+    @Test("Perform select bundle with bundle of other subscription outputs nothing")
+    func performSelectBundleWithBundleOfOtherSubscriptionOutputsNothing() async {
         let other = makeBundle(.data, used: 1, limit: 2, id: "other-bundle")
         let first = makeSubscription(id: "a", bundles: [makeBundle(.data, used: 1, limit: 2, id: "a-bundle")])
         let second = makeSubscription(id: "b", bundles: [other])
@@ -163,7 +180,8 @@ struct MobileUsageViewModelTests {
         #expect(env.output.outputs.isEmpty)
     }
 
-    @Test func nothingIsOutputBeforeTheDataHasLoaded() async {
+    @Test("Perform select bundle and renewal before load output nothing")
+    func performSelectBundleAndRenewalBeforeLoadOutputNothing() async {
         let env = Environment(.success(makeData()))
         let sut = env.makeSut()
         await sut.perform(.selectBundle("anything"))
@@ -171,7 +189,8 @@ struct MobileUsageViewModelTests {
         #expect(env.output.outputs.isEmpty)
     }
 
-    @Test func nothingIsOutputUntilTheUserSelectsACard() async {
+    @Test("Perform load refresh and select subscription output nothing")
+    func performLoadRefreshAndSelectSubscriptionOutputNothing() async {
         let env = Environment(.success(makeData()))
         let sut = env.makeSut()
         await sut.perform(.load)
@@ -180,7 +199,8 @@ struct MobileUsageViewModelTests {
         #expect(env.output.outputs.isEmpty)
     }
 
-    @Test func selectingUnknownSubscriptionIsIgnored() async {
+    @Test("Perform select subscription with unknown subscription keeps selection")
+    func performSelectSubscriptionWithUnknownSubscriptionKeepsSelection() async {
         let env = Environment(.success(makeData(["a"])))
         let sut = env.makeSut()
         await sut.perform(.load)
@@ -193,7 +213,8 @@ struct MobileUsageViewModelTests {
     @MainActor
     @Suite("Overlapping requests")
     struct OverlappingRequests {
-        @Test func anAnswerToACancelledRequestIsNotApplied() async {
+        @Test("Perform load when refresh supersedes it does not apply its answer")
+        func performLoadWhenRefreshSupersedesItDoesNotApplyItsAnswer() async {
             let env = Environment()
             var pending: [CheckedContinuation<MobileUsageData, Error>] = []
             env.repository.fetchMobileUsageDataClosure = { try await withCheckedThrowingContinuation { pending.append($0) } }
@@ -214,7 +235,8 @@ struct MobileUsageViewModelTests {
             #expect(sut.state.phase == .loaded(overview(new)))
         }
 
-        @Test func startingANewRequestCancelsTheOlderOne() async {
+        @Test("Perform refresh while load is in flight cancels load")
+        func performRefreshWhileLoadIsInFlightCancelsLoad() async {
             let env = Environment()
             var pending: [CheckedContinuation<MobileUsageData, Error>] = []
             var cancelledWhenAnswered: [Bool] = []
@@ -239,7 +261,8 @@ struct MobileUsageViewModelTests {
             #expect(cancelledWhenAnswered == [false, true])
         }
 
-        @Test func cancellingTheCallerCancelsTheFetch() async {
+        @Test("Perform load when caller is cancelled cancels fetch and keeps loading state")
+        func performLoadWhenCallerIsCancelledCancelsFetchAndKeepsLoadingState() async {
             let env = Environment()
             var pending: [CheckedContinuation<MobileUsageData, Error>] = []
             var cancelledWhenAnswered: [Bool] = []

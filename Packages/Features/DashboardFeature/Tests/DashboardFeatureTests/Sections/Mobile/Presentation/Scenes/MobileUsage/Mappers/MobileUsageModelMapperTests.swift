@@ -3,7 +3,8 @@ import Testing
 @testable import DashboardFeature
 
 struct MobileUsageModelMapperTests {
-    @Test func warningRowsCarryATextCue() {
+    @Test("Map with nearly used up or used up bundle returns distinct status messages")
+    func mapWithNearlyUsedUpOrUsedUpBundleReturnsDistinctStatusMessages() {
         let env = Environment()
         let nearly = env.sections([makeBundle(used: 6500, limit: 7000)])[0]
         let used = env.sections([makeBundle(used: 7000, limit: 7000)])[0]
@@ -16,7 +17,8 @@ struct MobileUsageModelMapperTests {
         #expect(unlimited.statusMessage == nil)
     }
 
-    @Test func valuesAreAlwaysInMegabytesAndFollowTheLocale() {
+    @Test("Map for each locale returns megabyte values in that locale")
+    func mapForEachLocaleReturnsMegabyteValuesInThatLocale() {
         let bundles = [makeBundle(used: 1500, limit: 7000)]
         let dutch = Environment(locale: Locale(identifier: "nl_NL")).sections(bundles)[0]
         let english = Environment(locale: Locale(identifier: "en_US")).sections(bundles)[0]
@@ -28,13 +30,15 @@ struct MobileUsageModelMapperTests {
         #expect(english.value.contains("MB"))
     }
 
-    @Test func unlimitedValueShowsInfinity() {
+    @Test("Map with unlimited bundle returns value with infinity and usage")
+    func mapWithUnlimitedBundleReturnsValueWithInfinityAndUsage() {
         let section = Environment().sections([makeBundle(.calling, used: 120, limit: nil)])[0]
         #expect(section.value.contains("∞"))
         #expect(section.value.contains("120"))
     }
 
-    @Test func noLocalizationKeyLeaksIntoTheUI() {
+    @Test("Map returns text without untranslated keys")
+    func mapReturnsTextWithoutUntranslatedKeys() {
         let env = Environment()
         let bundles = [
             makeBundle(.data, used: 6500, limit: 7000),
@@ -56,7 +60,8 @@ struct MobileUsageModelMapperTests {
         }
     }
 
-    @Test func renewalTextCountsTheDaysFromNow() {
+    @Test("Map with renewal day returns renewal text counting days from now")
+    func mapWithRenewalDayReturnsRenewalTextCountingDaysFromNow() {
         let env = Environment() // 10 January 2027, midday
         let texts = [10, 11, 20].map { day in
             env.overview([makeSubscription(renewsAt: CalendarDay(year: 2027, month: 1, day: day))]).selected.renewalText
@@ -65,13 +70,15 @@ struct MobileUsageModelMapperTests {
         #expect(texts[2].contains("10"))
     }
 
-    @Test func eachCardCarriesTheIDOfItsBundle() {
+    @Test("Map returns cards with ID of their bundle")
+    func mapReturnsCardsWithIDOfTheirBundle() {
         let data = makeBundle(.data, used: 500, limit: 7000)
         let calling = makeBundle(.calling, used: 45, limit: nil)
         #expect(Environment().sections([data, calling]).map(\.bundleID) == [data.id, calling.id])
     }
 
-    @Test func sectionsGroupByKindDataFirst() {
+    @Test("Map with mixed bundles returns sections per bundle type with data first")
+    func mapWithMixedBundlesReturnsSectionsPerBundleTypeWithDataFirst() {
         let sections = Environment().sections([
             makeBundle(.calling, used: 1, limit: 2),
             makeBundle(.data, used: 1, limit: 2),
@@ -81,7 +88,8 @@ struct MobileUsageModelMapperTests {
         #expect(sections.count == 2)
     }
 
-    @Test func theOverviewHoldsOnlyTheSelectedSubscriptionInFull() {
+    @Test("Map with selected subscription returns overview of only that subscription")
+    func mapWithSelectedSubscriptionReturnsOverviewOfOnlyThatSubscription() {
         let subscriptions = [
             makeSubscription(id: "a", bundles: [makeBundle(.calling, used: 1, limit: 2), makeBundle(.data, used: 1, limit: 2)]),
             makeSubscription(id: "b"),
@@ -97,7 +105,8 @@ struct MobileUsageModelMapperTests {
         #expect(second.selected.sections.map(\.bundleType) == [.data])
     }
 
-    @Test func thePickerOffersEverySubscriptionWhicheverIsSelected() {
+    @Test("Map for each selected subscription returns choices for every subscription")
+    func mapForEachSelectedSubscriptionReturnsChoicesForEverySubscription() {
         let subscriptions = [makeSubscription(id: "a"), makeSubscription(id: "b"), makeSubscription(id: "c")]
 
         for index in subscriptions.indices {
@@ -107,7 +116,8 @@ struct MobileUsageModelMapperTests {
         }
     }
 
-    @Test func phoneNumbersAreFormattedLikeTheBrand() {
+    @Test("Map with phone number formats dutch numbers and keeps international numbers")
+    func mapWithPhoneNumberFormatsDutchNumbersAndKeepsInternationalNumbers() {
         let env = Environment()
         #expect(env.phoneNumber("0612345678") == "06 - 12 34 56 78")
         #expect(env.phoneNumber("+31612345678") == "+31612345678")

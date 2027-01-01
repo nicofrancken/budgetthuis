@@ -10,7 +10,8 @@ private enum TestRoute: Route {
 
 @MainActor
 struct NavigatorTests {
-	@Test func pushAppendsToThePath() {
+	@Test("Navigate with push style appends route to path")
+	func navigateWithPushStyleAppendsRouteToPath() {
 		let navigator = Navigator<TestRoute>()
 
 		navigator.navigate(to: .first)
@@ -19,7 +20,8 @@ struct NavigatorTests {
 		#expect(navigator.path.count == 2)
 	}
 
-	@Test func overridingTheRootReplacesThePathWithOneRoute() {
+	@Test("Navigate with overriding root style replaces path with one route")
+	func navigateWithOverridingRootStyleReplacesPathWithOneRoute() {
 		let navigator = Navigator<TestRoute>()
 		navigator.navigate(to: .first)
 		navigator.navigate(to: .first)
@@ -29,7 +31,8 @@ struct NavigatorTests {
 		#expect(navigator.path.count == 1)
 	}
 
-	@Test func presentingSetsTheSheetOrTheFullScreenCover() {
+	@Test("Navigate with present styles sets sheet and full screen cover")
+	func navigateWithPresentStylesSetsSheetAndFullScreenCover() {
 		let navigator = Navigator<TestRoute>()
 
 		navigator.navigate(to: .first, navigationStyle: .presentSheet)
@@ -40,7 +43,8 @@ struct NavigatorTests {
 		#expect(navigator.path.isEmpty)
 	}
 
-	@Test func dismissClearsBothPresentations() {
+	@Test("Dismiss clears sheet and full screen cover")
+	func dismissClearsSheetAndFullScreenCover() {
 		let navigator = Navigator<TestRoute>(presentedSheet: .first, fullScreenCover: .second)
 
 		navigator.dismiss()
@@ -49,7 +53,8 @@ struct NavigatorTests {
 		#expect(navigator.fullScreenCover == nil)
 	}
 
-	@Test func popRemovesTheTopRouteAndIgnoresAnEmptyPath() {
+	@Test("Pop removes top route and does nothing when path is empty")
+	func popRemovesTopRouteAndDoesNothingWhenPathIsEmpty() {
 		let navigator = Navigator<TestRoute>()
 		navigator.pop()
 		navigator.navigate(to: .first)
@@ -60,7 +65,8 @@ struct NavigatorTests {
 		#expect(navigator.path.count == 1)
 	}
 
-	@Test func popToRootEmptiesThePath() {
+	@Test("Pop to root empties path")
+	func popToRootEmptiesPath() {
 		let navigator = Navigator<TestRoute>()
 		navigator.navigate(to: .first)
 		navigator.navigate(to: .second)

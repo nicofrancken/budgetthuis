@@ -15,8 +15,8 @@ struct JSONAPIClientTests {
 
     // MARK: Response
 
-    @Test("a request that only declares a URL and a response type returns the decoded value")
-    func decodesResponse() async throws {
+    @Test("Send with URL and response type returns decoded value")
+    func sendWithURLAndResponseTypeReturnsDecodedValue() async throws {
         let env = Environment()
         env.httpClient.respond(200, #"{"id":1,"title":"Write tests"}"#)
 
@@ -31,8 +31,8 @@ struct JSONAPIClientTests {
         #expect(sent.timeout == nil)
     }
 
-    @Test("a request without a response capability ignores the payload")
-    func ignoresPayload() async throws {
+    @Test("Send without response capability ignores payload")
+    func sendWithoutResponseCapabilityIgnoresPayload() async throws {
         let env = Environment()
         env.httpClient.respond(200, "<html>not json</html>")
 
@@ -43,24 +43,24 @@ struct JSONAPIClientTests {
         #expect(sent.body == nil)
     }
 
-    @Test("an empty 204 is a success for a request without a response capability")
-    func noContent() async throws {
+    @Test("Send with no content status and no response capability does not throw")
+    func sendWithNoContentStatusAndNoResponseCapabilityDoesNotThrow() async throws {
         let env = Environment()
         env.httpClient.respond(204)
 
         try await env.makeSut().send(DeleteTodo(id: 3))
     }
 
-    @Test("the decoded result can be ignored")
-    func discardableResult() async throws {
+    @Test("Send with unused result does not throw")
+    func sendWithUnusedResultDoesNotThrow() async throws {
         let env = Environment()
         env.httpClient.respond(200, #"{"id":1,"title":"a"}"#)
 
         try await env.makeSut().send(GetTodo(id: 1))
     }
 
-    @Test("a payload that does not match the response type throws invalidResponseBody")
-    func invalidPayload() async {
+    @Test("Send with mismatching payload throws invalid response body")
+    func sendWithMismatchingPayloadThrowsInvalidResponseBody() async {
         let env = Environment()
         env.httpClient.respond(200, #"{"id":"one"}"#)
 
@@ -69,8 +69,8 @@ struct JSONAPIClientTests {
         }
     }
 
-    @Test("an empty payload for a request that expects a response throws invalidResponseBody")
-    func emptyPayload() async {
+    @Test("Send with empty payload and expected response throws invalid response body")
+    func sendWithEmptyPayloadAndExpectedResponseThrowsInvalidResponseBody() async {
         let env = Environment()
         env.httpClient.respond(204)
 
@@ -79,8 +79,8 @@ struct JSONAPIClientTests {
         }
     }
 
-    @Test("the injected decoder is used")
-    func injectedDecoder() async throws {
+    @Test("Send with injected decoder decodes with that decoder")
+    func sendWithInjectedDecoderDecodesWithThatDecoder() async throws {
         struct Snake: Decodable, Sendable, Equatable { let todoId: Int }
         struct GetSnake: APIRequest, APIRequestResponseDecoding {
             typealias Response = Snake
@@ -97,8 +97,8 @@ struct JSONAPIClientTests {
 
     // MARK: Status
 
-    @Test("a non-2xx status throws unsuccessful with the server's payload, with or without a response capability")
-    func unsuccessful() async {
+    @Test("Send with unsuccessful status throws unsuccessful error with payload")
+    func sendWithUnsuccessfulStatusThrowsUnsuccessfulErrorWithPayload() async {
         let env = Environment()
         env.httpClient.respond(404, #"{"error":"missing"}"#)
         let expected = APIError.unsuccessful(statusCode: 404, body: Data(#"{"error":"missing"}"#.utf8))
@@ -107,8 +107,8 @@ struct JSONAPIClientTests {
         await #expect(throws: expected) { try await env.makeSut().send(DeleteTodo(id: 1)) }
     }
 
-    @Test("a redirect status is unsuccessful")
-    func redirect() async {
+    @Test("Send with redirect status throws unsuccessful")
+    func sendWithRedirectStatusThrowsUnsuccessful() async {
         let env = Environment()
         env.httpClient.respond(307)
 
@@ -119,8 +119,8 @@ struct JSONAPIClientTests {
 
     // MARK: Body
 
-    @Test("a body is encoded as JSON, with Content-Type, method, headers and timeout")
-    func sendsJSONBody() async throws {
+    @Test("Send with body encodes JSON with content type method headers and timeout")
+    func sendWithBodyEncodesJSONWithContentTypeMethodHeadersAndTimeout() async throws {
         let env = Environment()
         env.httpClient.respond(201, #"{"id":2,"title":"New"}"#)
 
@@ -136,8 +136,8 @@ struct JSONAPIClientTests {
         #expect(sent.body.flatMap { String(data: $0, encoding: .utf8) } == #"{"title":"New"}"#)
     }
 
-    @Test("a body-only request sends the body and ignores the response payload")
-    func bodyOnly() async throws {
+    @Test("Send with body only request sends body and ignores response payload")
+    func sendWithBodyOnlyRequestSendsBodyAndIgnoresResponsePayload() async throws {
         let env = Environment()
         env.httpClient.respond(202, "accepted")
 
@@ -148,8 +148,8 @@ struct JSONAPIClientTests {
         #expect(sent.body.flatMap { String(data: $0, encoding: .utf8) } == #"{"title":"ping"}"#)
     }
 
-    @Test("a body that encodes to an empty object is still sent")
-    func emptyObjectBody() async throws {
+    @Test("Send with body encoding to empty object still sends body")
+    func sendWithBodyEncodingToEmptyObjectStillSendsBody() async throws {
         let env = Environment()
 
         try await env.makeSut().send(PostEmptyObject())
@@ -159,8 +159,8 @@ struct JSONAPIClientTests {
         #expect(sent.headers["Content-Type"] == "application/json")
     }
 
-    @Test("the body is still sent when the request reaches the client through generic code")
-    func genericCode() async throws {
+    @Test("Send through generic code still sends body")
+    func sendThroughGenericCodeStillSendsBody() async throws {
         let env = Environment()
 
         try await sendGenerically(PostPing(), using: env.makeSut())
@@ -168,8 +168,8 @@ struct JSONAPIClientTests {
         #expect(env.httpClient.lastRequest?.body != nil)
     }
 
-    @Test("a Content-Type chosen by the request is kept, whatever its case")
-    func keepsContentType() async throws {
+    @Test("Send with request content type keeps it whatever its case")
+    func sendWithRequestContentTypeKeepsItWhateverItsCase() async throws {
         let env = Environment()
 
         try await env.makeSut().send(PostWithContentType())
@@ -178,8 +178,8 @@ struct JSONAPIClientTests {
         #expect(headers == ["content-type": "application/vnd.api+json"])
     }
 
-    @Test("the injected encoder is used")
-    func injectedEncoder() async throws {
+    @Test("Send with injected encoder encodes with that encoder")
+    func sendWithInjectedEncoderEncodesWithThatEncoder() async throws {
         struct Camel: Encodable, Sendable { let todoTitle = "x" }
         struct PostCamel: APIRequest, APIRequestBodyEncoding {
             var url: URL { URL(string: "https://api.example.com/camel")! }
@@ -194,8 +194,8 @@ struct JSONAPIClientTests {
         #expect(env.httpClient.lastRequest?.body.flatMap { String(data: $0, encoding: .utf8) } == #"{"todo_title":"x"}"#)
     }
 
-    @Test("a body that cannot be encoded throws invalidRequestBody and sends nothing")
-    func unencodableBody() async {
+    @Test("Send with unencodable body throws invalid request body and sends nothing")
+    func sendWithUnencodableBodyThrowsInvalidRequestBodyAndSendsNothing() async {
         let env = Environment()
 
         await #expect(throws: APIError.invalidRequestBody) {
@@ -206,8 +206,8 @@ struct JSONAPIClientTests {
 
     // MARK: Transport
 
-    @Test("transport errors from the HTTP client propagate unchanged")
-    func transportErrors() async {
+    @Test("Send when HTTP client fails propagates error unchanged")
+    func sendWhenHTTPClientFailsPropagatesErrorUnchanged() async {
         let env = Environment()
         env.httpClient.queue(.failure(.timedOut))
 

@@ -9,7 +9,8 @@ import Testing
 /// registration has to resolve when the app has registered its shared services.
 @MainActor
 struct DashboardAssemblyTests {
-    @Test func everyRegistrationOfTheMobileSectionResolves() {
+    @Test("Assemble with shared services resolves every mobile section registration")
+    func assembleWithSharedServicesResolvesEveryMobileSectionRegistration() {
         let resolver = makeAssembledContainer()
 
         #expect(resolver.resolve((any MobileUsageDataSource).self) != nil)
@@ -17,7 +18,8 @@ struct DashboardAssemblyTests {
         #expect(resolver.resolve((any MobileUsageRepository).self) != nil)
     }
 
-    @Test func theSharedServicesAreNotRegisteredByTheDashboard() {
+    @Test("Assemble does not register shared services")
+    func assembleDoesNotRegisterSharedServices() {
         let container = Container()
         DashboardAssembly().assemble(container: container)
 

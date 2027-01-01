@@ -5,23 +5,27 @@ import Testing
 struct UserDefaultsMobileSubscriptionSelectionDataSourceTests {
     private static let key = "mobileUsage.selectedSubscriptionID"
 
-    @Test func hasNoSelectionWhenNothingIsStored() {
+    @Test("Load selected subscription ID when nothing is stored returns nil")
+    func loadSelectedSubscriptionIDWhenNothingIsStoredReturnsNil() {
         let sut = Environment().makeSut()
         #expect(sut.loadSelectedSubscriptionID() == nil)
     }
 
-    @Test func loadsTheStoredSelection() {
+    @Test("Load selected subscription ID returns stored ID")
+    func loadSelectedSubscriptionIDReturnsStoredID() {
         let sut = Environment(stored: "b").makeSut()
         #expect(sut.loadSelectedSubscriptionID() == "b")
     }
 
-    @Test func readsTheSelectionUnderItsOwnKey() {
+    @Test("Load selected subscription ID reads only its own key")
+    func loadSelectedSubscriptionIDReadsOnlyItsOwnKey() {
         let env = Environment()
         _ = env.makeSut().loadSelectedSubscriptionID()
         #expect(env.storage.getValueReceivedInvocations.map(\.key) == [Self.key])
     }
 
-    @Test func savingTheSelectionWritesItUnderItsOwnKeyAndNothingElse() {
+    @Test("Save selected subscription ID with ID writes only its own key")
+    func saveSelectedSubscriptionIDWithIDWritesOnlyItsOwnKey() {
         let env = Environment()
         env.makeSut().saveSelectedSubscriptionID("b")
         #expect(env.storage.setValueReceivedInvocations.map(\.key) == [Self.key])
@@ -29,19 +33,22 @@ struct UserDefaultsMobileSubscriptionSelectionDataSourceTests {
         #expect(env.storage.removeValueCallsCount == 0)
     }
 
-    @Test func clearingTheSelectionRemovesItsKeyAndWritesNothing() {
+    @Test("Save selected subscription ID with nil removes its key and writes nothing")
+    func saveSelectedSubscriptionIDWithNilRemovesItsKeyAndWritesNothing() {
         let env = Environment()
         env.makeSut().saveSelectedSubscriptionID(nil)
         #expect(env.storage.removeValueReceivedInvocations == [Self.key])
         #expect(env.storage.setValueCallsCount == 0)
     }
 
-    @Test func aStorageThatCannotBeReadMeansNoSelection() {
+    @Test("Load selected subscription ID when storage cannot be read returns nil")
+    func loadSelectedSubscriptionIDWhenStorageCannotBeReadReturnsNil() {
         let sut = Environment(stored: "b", isBroken: true).makeSut()
         #expect(sut.loadSelectedSubscriptionID() == nil)
     }
 
-    @Test func aStorageThatCannotBeWrittenIsIgnored() {
+    @Test("Save selected subscription ID when storage cannot be written ignores error")
+    func saveSelectedSubscriptionIDWhenStorageCannotBeWrittenIgnoresError() {
         let env = Environment(isBroken: true)
         env.makeSut().saveSelectedSubscriptionID("b")
         #expect(env.storage.setValueCallsCount == 1)

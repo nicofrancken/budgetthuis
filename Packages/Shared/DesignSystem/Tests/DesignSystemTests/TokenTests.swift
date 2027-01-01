@@ -21,16 +21,16 @@ struct ColorContrastTests {
         ]
     }
 
-    @Test("every text and icon color has at least 4.5:1 contrast on every background it is used on")
-    func contrast() {
+    @Test("Contrast ratio for every text color on its background returns at least WCAGAA")
+    func contrastRatioForEveryTextColorOnItsBackgroundReturnsAtLeastWCAGAA() {
         for pair in pairs(ColorPalette.standard) {
             let ratio = pair.foreground.contrastRatio(against: pair.background)
             #expect(ratio >= 4.5, "\(pair.name) has contrast \(ratio)")
         }
     }
 
-    @Test("the contrast formula matches the WCAG reference values")
-    func formulaReference() {
+    @Test("Contrast ratio with WCAG reference colors returns reference values")
+    func contrastRatioWithWCAGReferenceColorsReturnsReferenceValues() {
         let black = ColorToken(hex: 0x000000)
         let white = ColorToken(hex: 0xFFFFFF)
         #expect(abs(black.contrastRatio(against: white) - 21) < 0.001)
@@ -41,8 +41,8 @@ struct ColorContrastTests {
         #expect(ColorToken(hex: 0x777777).contrastRatio(against: white) < 4.54)
     }
 
-    @Test("a translucent color is composited over its background before it is judged")
-    func compositing() {
+    @Test("Composited over with translucent color returns opaque color")
+    func compositedOverWithTranslucentColorReturnsOpaqueColor() {
         let half = ColorToken(hex: 0x000000, opacity: 0.5).composited(over: ColorToken(hex: 0xFFFFFF))
         #expect(abs(half.red - 0.5) < 0.001)
         #expect(half.opacity == 1)
@@ -51,16 +51,16 @@ struct ColorContrastTests {
 
 @Suite("Tokens")
 struct TokenTests {
-    @Test("spacing and radius grow from the smallest to the largest step")
-    func scalesAscend() {
+    @Test("Theme scales grow from smallest to largest step")
+    func themeScalesGrowFromSmallestToLargestStep() {
         let theme = Theme.standard
         #expect(theme.spacing.ascending == theme.spacing.ascending.sorted())
         #expect(Set(theme.spacing.ascending).count == theme.spacing.ascending.count)
         #expect(theme.radius.banner < theme.radius.card)
     }
 
-    @Test("the hex initialiser reads 0xRRGGBB")
-    func hex() {
+    @Test("init with hex returns RGB components and full opacity")
+    func initWithHexReturnsRGBComponentsAndFullOpacity() {
         let token = ColorToken(hex: 0x70D899)
         #expect(abs(token.red - 0x70 / 255.0) < 0.0001)
         #expect(abs(token.green - 0xD8 / 255.0) < 0.0001)
@@ -68,8 +68,8 @@ struct TokenTests {
         #expect(token.opacity == 1)
     }
 
-    @Test("headings are condensed and tight, and only the display style is uppercase")
-    func headings() {
+    @Test("Typography standard returns condensed tight headings with only display uppercase")
+    func typographyStandardReturnsCondensedTightHeadingsWithOnlyDisplayUppercase() {
         let typography = Typography.standard
         #expect(typography.display.isUppercase)
         #expect(typography.all.filter(\.isUppercase).count == 1)

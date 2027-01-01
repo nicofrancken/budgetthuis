@@ -3,7 +3,8 @@ import Testing
 
 @MainActor
 struct MobileCallingBundleDetailViewTests {
-    @Test func showsTheUIKitScreenWithTheTotalOfTheBundle() async {
+    @Test("Calling bundle detail view shows UIKit screen with total of bundle")
+    func callingBundleDetailViewShowsUIKitScreenWithTotalOfBundle() async {
         let detail = MobileBundleDetailModel(totalText: "120 MIN", days: [
             MobileBundleDetailModel.Day(id: "2027-01-04", dateText: "ma 4 jan", valueText: "75 MIN", accessibilityText: "maandag 4 januari, 75 MIN"),
             MobileBundleDetailModel.Day(id: "2027-01-03", dateText: "zo 3 jan", valueText: "45 MIN", accessibilityText: "zondag 3 januari, 45 MIN"),

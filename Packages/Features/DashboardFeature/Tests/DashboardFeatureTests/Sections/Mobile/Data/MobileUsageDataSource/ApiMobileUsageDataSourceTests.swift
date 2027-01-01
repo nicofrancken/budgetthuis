@@ -4,13 +4,15 @@ import Testing
 @testable import DashboardFeature
 
 struct ApiMobileUsageDataSourceTests {
-    @Test func returnsTheSubscriptionsOfTheResponse() async throws {
+    @Test("Fetch mobile usage data returns subscriptions of response")
+    func fetchMobileUsageDataReturnsSubscriptionsOfResponse() async throws {
         let dto = makeUsageDTO(["a", "b"])
         let env = Environment(responding: .success(.init(customer: .init(subscriptions: dto.subscriptions))))
         #expect(try await env.makeSut().fetchMobileUsageData() == dto)
     }
 
-    @Test func asksTheMobileUsageEndpointOfTheBaseURL() async throws {
+    @Test("Fetch mobile usage data sends get request to mobile usage endpoint of base URL")
+    func fetchMobileUsageDataSendsGetRequestToMobileUsageEndpointOfBaseURL() async throws {
         let env = Environment(responding: .success(.init(customer: .init(subscriptions: []))))
         _ = try await env.makeSut().fetchMobileUsageData()
         let request = try #require(env.apiClient.requests.first)
@@ -19,18 +21,18 @@ struct ApiMobileUsageDataSourceTests {
         #expect(request.method == .get)
     }
 
-    @Test(arguments: [
+    @Test("Fetch mobile usage data for each API error throws matching data source error", arguments: [
         (APIError.unsuccessful(statusCode: 500, body: Data()), MobileUsageDataSourceError.server),
         (.unsuccessful(statusCode: 404, body: Data()), .server),
         (.invalidRequestBody, .server),
         (.invalidResponseBody, .decoding),
     ])
-    func anAPIErrorMapsToADataSourceError(error: APIError, expected: MobileUsageDataSourceError) async {
+    func fetchMobileUsageDataForEachAPIErrorThrowsMatchingDataSourceError(error: APIError, expected: MobileUsageDataSourceError) async {
         let env = Environment(responding: .failure(error))
         await #expect(throws: expected) { try await env.makeSut().fetchMobileUsageData() }
     }
 
-    @Test(arguments: [
+    @Test("Fetch mobile usage data for each HTTP error throws matching data source error", arguments: [
         (HTTPError.timedOut, MobileUsageDataSourceError.offline),
         (.transport(URLError(.notConnectedToInternet)), .offline),
         (.transport(URLError(.networkConnectionLost)), .offline),
@@ -41,17 +43,19 @@ struct ApiMobileUsageDataSourceTests {
         (.transport(URLError(.badServerResponse)), .server),
         (.invalidResponse, .server),
     ])
-    func anHTTPErrorMapsToADataSourceError(error: HTTPError, expected: MobileUsageDataSourceError) async {
+    func fetchMobileUsageDataForEachHTTPErrorThrowsMatchingDataSourceError(error: HTTPError, expected: MobileUsageDataSourceError) async {
         let env = Environment(responding: .failure(error))
         await #expect(throws: expected) { try await env.makeSut().fetchMobileUsageData() }
     }
 
-    @Test func aCancelledRequestStaysACancellation() async {
+    @Test("Fetch mobile usage data when request is cancelled throws cancellation error")
+    func fetchMobileUsageDataWhenRequestIsCancelledThrowsCancellationError() async {
         let env = Environment(responding: .failure(HTTPError.cancelled))
         await #expect(throws: CancellationError.self) { try await env.makeSut().fetchMobileUsageData() }
     }
 
-    @Test func aCancelledTaskSendsNothing() async {
+    @Test("Fetch mobile usage data when task is cancelled sends no request")
+    func fetchMobileUsageDataWhenTaskIsCancelledSendsNoRequest() async {
         let env = Environment(responding: .success(.init(customer: .init(subscriptions: []))))
         let sut = env.makeSut()
         let task = Task {

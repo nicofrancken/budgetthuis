@@ -8,7 +8,8 @@ import Testing
 struct DashboardCoordinatorViewTests {
     // MARK: What the user did leads somewhere
 
-    @Test func aPickedMobileCallingBundleIsPushedOnTheStack() {
+    @Test("Handle mobile usage output navigation with calling bundle selected pushes onto stack")
+    func handleMobileUsageOutputNavigationWithCallingBundleSelectedPushesOntoStack() {
         let navigator = Navigator<DashboardRoute>()
 
         DashboardCoordinatorView.handleMobileUsageOutputNavigation(
@@ -21,7 +22,8 @@ struct DashboardCoordinatorViewTests {
         #expect(navigator.presentedSheet == nil)
     }
     
-    @Test func aPickedMobileDataBundleIsPushedOnTheStack() {
+    @Test("Handle mobile usage output navigation with data bundle selected pushes onto stack")
+    func handleMobileUsageOutputNavigationWithDataBundleSelectedPushesOntoStack() {
         let navigator = Navigator<DashboardRoute>()
 
         DashboardCoordinatorView.handleMobileUsageOutputNavigation(
@@ -34,7 +36,8 @@ struct DashboardCoordinatorViewTests {
         #expect(navigator.presentedSheet == nil)
     }
 
-    @Test func theRenewalOpensOverTheWholeDashboard() {
+    @Test("Handle mobile usage output navigation with renewal selected presents full screen cover")
+    func handleMobileUsageOutputNavigationWithRenewalSelectedPresentsFullScreenCover() {
         let navigator = Navigator<DashboardRoute>()
         let day = CalendarDay(year: 2027, month: 2, day: 3)
 
@@ -47,7 +50,8 @@ struct DashboardCoordinatorViewTests {
 
     // MARK: The whole coordinator
 
-    @Test func theDashboardLoadsTheMobileUsageWhenItAppears() async throws {
+    @Test("Dashboard when it appears sends mobile usage request")
+    func dashboardWhenItAppearsSendsMobileUsageRequest() async throws {
         let env = Environment()
         let hosted = HostedView(DashboardCoordinatorView(resolver: env.container))
 

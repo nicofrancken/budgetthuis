@@ -5,24 +5,28 @@ import Testing
 struct MobileRenewalDetailModelMapperTests {
     private let renewsAt = CalendarDay(year: 2027, month: 1, day: 20)
 
-    @Test func holdsTheDateTheCountdownAndTheInfo() {
+    @Test("Map with renewal day returns date countdown and info")
+    func mapWithRenewalDayReturnsDateCountdownAndInfo() {
         let detail = Environment().makeSut().map(renewsAt: renewsAt) // 10 January 2027, midday, Dutch
         #expect(detail.dateText == "20 januari 2027")
         #expect(detail.countdownText.contains("10"))
         #expect(!detail.infoText.isEmpty)
     }
 
-    @Test func theCountdownMatchesTheTileOfTheOverview() {
+    @Test("Map with renewal day returns countdown that matches overview tile")
+    func mapWithRenewalDayReturnsCountdownThatMatchesOverviewTile() {
         let env = Environment()
         #expect(env.makeSut().map(renewsAt: renewsAt).countdownText == env.tileText(renewsAt: renewsAt))
     }
 
-    @Test func theDateFollowsTheLocale() {
+    @Test("Map with english locale returns english date")
+    func mapWithEnglishLocaleReturnsEnglishDate() {
         let detail = Environment(locale: Locale(identifier: "en_US")).makeSut().map(renewsAt: renewsAt)
         #expect(detail.dateText == "January 20, 2027")
     }
 
-    @Test func noLocalizationKeyLeaksIntoTheUI() {
+    @Test("Map returns text without untranslated keys")
+    func mapReturnsTextWithoutUntranslatedKeys() {
         let sut = Environment().makeSut()
         for day in [10, 11, 33] {
             let detail = sut.map(renewsAt: CalendarDay(year: 2027, month: 1, day: day))

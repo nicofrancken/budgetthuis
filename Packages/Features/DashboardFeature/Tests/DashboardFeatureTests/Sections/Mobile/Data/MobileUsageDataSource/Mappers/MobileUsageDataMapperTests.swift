@@ -5,11 +5,13 @@ import Testing
 struct MobileUsageDataMapperTests {
     private let sut = Environment().makeSut()
 
-    @Test func mapsAllSubscriptionsInOrder() {
+    @Test("Map with several subscriptions returns them in order")
+    func mapWithSeveralSubscriptionsReturnsThemInOrder() {
         #expect(sut.map(makeUsageDTO(["a", "b", "c"])).subscriptions.map(\.id) == ["a", "b", "c"])
     }
 
-    @Test func dropsOnlyTheSubscriptionsThatCannotBeMapped() {
+    @Test("Map with unmappable subscriptions returns only mappable subscriptions")
+    func mapWithUnmappableSubscriptionsReturnsOnlyMappableSubscriptions() {
         let dto = MobileUsageDataDTO(subscriptions: [
             makeSubscriptionDTO(id: "good"),
             makeSubscriptionDTO(id: "bad-date", renewsAt: "nope"),
@@ -18,7 +20,8 @@ struct MobileUsageDataMapperTests {
         #expect(sut.map(dto).subscriptions.map(\.id) == ["good"])
     }
 
-    @Test func noSubscriptionsMapToNoSubscriptions() {
+    @Test("Map with no subscriptions returns no subscriptions")
+    func mapWithNoSubscriptionsReturnsNoSubscriptions() {
         #expect(sut.map(MobileUsageDataDTO(subscriptions: [])).subscriptions.isEmpty)
     }
 }

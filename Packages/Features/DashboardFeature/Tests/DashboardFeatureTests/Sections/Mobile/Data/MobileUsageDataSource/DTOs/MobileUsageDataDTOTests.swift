@@ -7,7 +7,8 @@ import Testing
 struct MobileUsageDataDTOTests {
     private typealias Response = ApiMobileUsageDataSource.MobileUsageEndpoint.Get.Response
 
-    @Test func normalFixtureDecodesToDTOs() throws {
+    @Test("Decode normal fixture returns DT os")
+    func decodeNormalFixtureReturnsDTOs() throws {
         let dto = try decode(Response.self, from: MockFixtures.json(for: .normal)).data
         #expect(dto.subscriptions.count == 2)
         let first = dto.subscriptions[0]
@@ -19,11 +20,13 @@ struct MobileUsageDataDTOTests {
         #expect(first.bundles[1].limit == nil)
     }
 
-    @Test func emptyFixtureDecodesToNoSubscriptions() throws {
+    @Test("Decode empty fixture returns no subscriptions")
+    func decodeEmptyFixtureReturnsNoSubscriptions() throws {
         #expect(try decode(Response.self, from: MockFixtures.json(for: .empty)).data.subscriptions.isEmpty)
     }
 
-    @Test func unknownValuesStillDecodeAsRawStrings() throws {
+    @Test("Decode with unknown values returns raw strings")
+    func decodeWithUnknownValuesReturnsRawStrings() throws {
         let json = """
         { "customer": { "subscriptions": [
           { "id": "a", "msisdn": "0611111111", "renewsAt": "not-a-date", "bundles": [
@@ -38,14 +41,16 @@ struct MobileUsageDataDTOTests {
         #expect(response.data.subscriptions[0].renewsAt == "not-a-date")
     }
 
-    @Test func aResponseMissingRequiredFieldsIsADecodingError() {
+    @Test("Decode when required fields are missing throws decoding error")
+    func decodeWhenRequiredFieldsAreMissingThrowsDecodingError() {
         let json = #"{ "customer": { "subscriptions": [ { "id": "a" } ] } }"#
         #expect(throws: DecodingError.self) {
             try decode(Response.self, from: json)
         }
     }
 
-    @Test func aDTODecodesEveryFieldFromJSON() throws {
+    @Test("Decode with every field returns DTO")
+    func decodeWithEveryFieldReturnsDTO() throws {
         let json = """
         { "subscriptions": [
           { "id": "s", "msisdn": "0612345678", "renewsAt": "2027-01-20", "bundles": [
@@ -63,8 +68,8 @@ struct MobileUsageDataDTOTests {
         #expect(decoded == expected)
     }
 
-    @Test(arguments: MockScenario.allCases.filter { $0 != .error })
-    func theDailyUsageOfEveryBundleInTheFixturesAddsUpToTheCard(scenario: MockScenario) throws {
+    @Test("Decode for every fixture scenario returns daily usage that adds up to usage", arguments: MockScenario.allCases.filter { $0 != .error })
+    func decodeForEveryFixtureScenarioReturnsDailyUsageThatAddsUpToUsage(scenario: MockScenario) throws {
         let response = try decode(Response.self, from: MockFixtures.json(for: scenario))
         for subscription in response.customer.subscriptions {
             for bundle in subscription.bundles {

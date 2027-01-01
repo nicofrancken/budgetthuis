@@ -12,7 +12,8 @@ struct MobileCallingBundleDetailViewControllerTests {
         ])
     )
 
-    @Test func showsTheTotalAndOneRowPerDay() {
+    @Test("Calling bundle detail with daily usage shows total and one row per day")
+    func callingBundleDetailWithDailyUsageShowsTotalAndOneRowPerDay() {
         let texts = labels(in: Environment().makeSut(detail)).compactMap(\.text)
         #expect(texts.contains(detail.totalText))
         for day in detail.days {
@@ -21,12 +22,14 @@ struct MobileCallingBundleDetailViewControllerTests {
         }
     }
 
-    @Test func listsTheDaysInTheOrderOfTheModel() {
+    @Test("Calling bundle detail with daily usage lists days in model order")
+    func callingBundleDetailWithDailyUsageListsDaysInModelOrder() {
         let values = labels(in: Environment().makeSut(detail)).compactMap(\.text).filter { detail.days.map(\.valueText).contains($0) }
         #expect(values == detail.days.map(\.valueText))
     }
 
-    @Test func noTextIsAnUntranslatedKey() {
+    @Test("Calling bundle detail shows text without untranslated keys")
+    func callingBundleDetailShowsTextWithoutUntranslatedKeys() {
         for text in labels(in: Environment().makeSut(detail)).compactMap(\.text) {
             #expect(!text.hasPrefix("detail."), "untranslated: \(text)")
         }
@@ -36,21 +39,24 @@ struct MobileCallingBundleDetailViewControllerTests {
         }
     }
 
-    @Test func aBundleWithoutDaysShowsTheEmptyMessageInsteadOfTheList() {
+    @Test("Calling bundle detail without daily usage shows empty message instead of list")
+    func callingBundleDetailWithoutDailyUsageShowsEmptyMessageInsteadOfList() {
         let empty = MobileBundleDetailModel(totalText: "0 MIN", days: [])
         let texts = labels(in: Environment().makeSut(empty)).compactMap(\.text)
         #expect(texts.count == 2)
         #expect(!texts.contains("0 MIN"))
     }
 
-    @Test func everyLabelFollowsDynamicTypeAndWraps() {
+    @Test("Calling bundle detail shows labels that follow dynamic type and wrap")
+    func callingBundleDetailShowsLabelsThatFollowDynamicTypeAndWrap() {
         for label in labels(in: Environment().makeSut(detail)) {
             #expect(label.adjustsFontForContentSizeCategory)
             #expect(label.numberOfLines == 0)
         }
     }
 
-    @Test func theRowsAreSpokenAsOneElementEach() {
+    @Test("Calling bundle detail with daily usage exposes each row as one accessibility element")
+    func callingBundleDetailWithDailyUsageExposesEachRowAsOneAccessibilityElement() {
         let spoken = accessibilityLabels(in: Environment().makeSut(detail).view)
         for day in detail.days {
             #expect(spoken.contains(day.accessibilityText))

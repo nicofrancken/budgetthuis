@@ -9,7 +9,8 @@ import Testing
 /// catches a service the app forgot to register, or registered under another type: that would stop the app at launch.
 @MainActor
 struct AppContainerTests {
-    @Test func theSharedServicesAreRegistered() {
+    @Test("Resolver resolves every shared service")
+    func resolverResolvesEverySharedService() {
         let resolver = AppContainer().resolver
 
         #expect(resolver.resolve((any APIClient).self) != nil)
@@ -17,7 +18,8 @@ struct AppContainerTests {
         #expect(resolver.resolve(UsageAPIConfiguration.self) != nil)
     }
 
-    @Test func theDashboardCanBeBuiltFromIt() {
+    @Test("Dashboard coordinator view init with app container resolver builds dashboard")
+    func dashboardCoordinatorViewInitWithAppContainerResolverBuildsDashboard() {
         // Building the coordinator resolves the data layer, so a missing registration stops this test.
         _ = DashboardCoordinatorView(resolver: AppContainer().resolver)
     }

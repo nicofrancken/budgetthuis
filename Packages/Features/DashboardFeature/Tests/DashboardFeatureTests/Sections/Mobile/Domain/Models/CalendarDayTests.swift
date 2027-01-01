@@ -5,14 +5,16 @@ import Testing
 struct CalendarDayTests {
     private let environment = Environment()
 
-    @Test func countsTheDaysFromNow() {
+    @Test("Days from date returns number of days")
+    func daysFromDateReturnsNumberOfDays() {
         let now = environment.now
         #expect(CalendarDay(year: 2027, month: 1, day: 20).days(from: now, calendar: environment.calendar) == 10)
         #expect(CalendarDay(year: 2027, month: 1, day: 11).days(from: now, calendar: environment.calendar) == 1)
         #expect(CalendarDay(year: 2027, month: 1, day: 10).days(from: now, calendar: environment.calendar) == 0)
     }
 
-    @Test func aDayInThePastCountsAsZero() {
+    @Test("Days from date with day in past returns zero")
+    func daysFromDateWithDayInPastReturnsZero() {
         #expect(CalendarDay(year: 2027, month: 1, day: 1).days(from: environment.now, calendar: environment.calendar) == 0)
     }
 }

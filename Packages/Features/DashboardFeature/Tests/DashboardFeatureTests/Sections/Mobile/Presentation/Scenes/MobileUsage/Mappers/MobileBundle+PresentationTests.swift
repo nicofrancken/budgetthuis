@@ -4,7 +4,8 @@ import Testing
 @testable import DashboardFeature
 
 struct MobileBundlePresentationTests {
-    @Test func levelsFollowThresholds() {
+    @Test("Level at each threshold returns matching level")
+    func levelAtEachThresholdReturnsMatchingLevel() {
         #expect(Environment().makeSut(used: 1500, limit: 7000).level == .normal)
         #expect(Environment().makeSut(used: 6299, limit: 7000).level == .normal)
         #expect(Environment().makeSut(used: 6300, limit: 7000).level == .nearlyUsedUp) // exactly 90%
@@ -13,14 +14,16 @@ struct MobileBundlePresentationTests {
         #expect(Environment().makeSut(used: 5, limit: nil).level == .unlimited)
     }
 
-    @Test func progressIsClampedAndUnlimitedIsFull() {
+    @Test("Progress returns share of limit clamped to one and full when unlimited")
+    func progressReturnsShareOfLimitClampedToOneAndFullWhenUnlimited() {
         #expect(Environment().makeSut(used: 1750, limit: 7000).progress == 0.25)
         #expect(Environment().makeSut(used: 9000, limit: 7000).progress == 1)
         #expect(Environment().makeSut(used: 0, limit: 7000).progress == 0)
         #expect(Environment().makeSut(used: 10, limit: nil).progress == 1)
     }
 
-    @Test func stylesFollowKindAndLevel() {
+    @Test("Bar style for each bundle type and level returns matching style")
+    func barStyleForEachBundleTypeAndLevelReturnsMatchingStyle() {
         #expect(Environment().makeSut(.data, used: 100, limit: 7000).barStyle == .green)
         #expect(Environment().makeSut(.calling, used: 100, limit: 300).barStyle == .blue)
         #expect(Environment().makeSut(.data, used: 100, limit: nil).barStyle == .greenGradient)
