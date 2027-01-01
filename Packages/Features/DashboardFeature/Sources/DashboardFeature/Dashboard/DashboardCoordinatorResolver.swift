@@ -5,30 +5,30 @@ import Swinject
 /// needs from it, at the moment the coordinator asks for that screen, with the runtime values the compiler checks.
 /// Views and view models never see the `Resolver`: they get what they need through their own initialisers.
 @MainActor
-final class DashboardCoordinatorResolver {
+final class DashboardCoordinatorResolver: DashboardCoordinatorResolving {
     private let resolver: any Resolver
 
     init(resolver: any Resolver) {
         self.resolver = resolver
     }
 
-    func makeMobileUsageViewModel(output: @escaping (MobileUsageOutput) -> Void) -> MobileUsageViewModel {
+    func resolveMobileUsageViewModel(output: @escaping (MobileUsageOutput) -> Void) -> MobileUsageViewModel {
         MobileUsageViewModel(repository: resolver.require((any MobileUsageRepository).self), output: output)
     }
 
-    func makeMobileUsageView(viewModel: MobileUsageViewModel) -> MobileUsageView<MobileUsageViewModel> {
+    func resolveMobileUsageView(viewModel: MobileUsageViewModel) -> MobileUsageView<MobileUsageViewModel> {
         MobileUsageView(viewModel: viewModel)
     }
 
-    func makeMobileCallingBundleDetailView(detail: MobileBundle) -> MobileCallingBundleDetailView {
+    func resolveMobileCallingBundleDetailView(detail: MobileBundle) -> MobileCallingBundleDetailView {
         MobileCallingBundleDetailView(detail: detail)
     }
 
-    func makeMobileDataBundleDetailView(detail: MobileBundle) -> MobileDataBundleDetailView {
+    func resolveMobileDataBundleDetailView(detail: MobileBundle) -> MobileDataBundleDetailView {
         MobileDataBundleDetailView(detail: detail)
     }
 
-    func makeMobileRenewalDetailView(renewsAt: CalendarDay, onClose: @escaping () -> Void) -> MobileRenewalDetailView {
+    func resolveMobileRenewalDetailView(renewsAt: CalendarDay, onClose: @escaping () -> Void) -> MobileRenewalDetailView {
         MobileRenewalDetailView(renewsAt: renewsAt, onClose: onClose)
     }
 }

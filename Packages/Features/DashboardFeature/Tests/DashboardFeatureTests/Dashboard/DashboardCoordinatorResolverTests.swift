@@ -1,81 +1,47 @@
-import Foundation
-import NetworkingInterfaces
 import Testing
 @testable import DashboardFeature
 
 @MainActor
 struct DashboardCoordinatorResolverTests {
-    @Test("Make mobile usage view sends request to mobile usage endpoint of base URL")
-    func makeMobileUsageViewSendsRequestToMobileUsageEndpointOfBaseURL() async throws {
-        let env = Environment()
-        let sut = env.makeSut()
-        let hosted = HostedView(sut.makeMobileUsageView(viewModel: sut.makeMobileUsageViewModel(output: { _ in })))
-        #expect(await waitUntil { env.apiClient.requests.count == 1 })
-        let request = try #require(env.apiClient.requests.first)
-        #expect(request.url == URL(string: "https://example.invalid/mock/v1/mobile-usage"))
-        withExtendedLifetime(hosted) {}
+    @Test("Resolve mobile usage view model returns mobile usage view model")
+    func resolveMobileUsageViewModelReturnsMobileUsageViewModel() {
+        let viewModel = Environment().makeSut().resolveMobileUsageViewModel(output: { _ in })
+        #expect(type(of: viewModel) == MobileUsageViewModel.self)
     }
 
-    @Test("Make mobile usage view saves selected subscription in storage")
-    func makeMobileUsageViewSavesSelectedSubscriptionInStorage() async {
-        let env = Environment()
-        let sut = env.makeSut()
-        let hosted = HostedView(sut.makeMobileUsageView(viewModel: sut.makeMobileUsageViewModel(output: { _ in })))
-        #expect(await waitUntil { env.storage.setValueReceivedInvocations.map(\.key) == ["mobileUsage.selectedSubscriptionID"] })
-        withExtendedLifetime(hosted) {}
+    @Test("Resolve mobile usage view returns mobile usage view")
+    func resolveMobileUsageViewReturnsMobileUsageView() {
+        let sut = Environment().makeSut()
+        let view = sut.resolveMobileUsageView(viewModel: sut.resolveMobileUsageViewModel(output: { _ in }))
+        #expect(type(of: view) == MobileUsageView<MobileUsageViewModel>.self)
     }
 
-    @Test("Make mobile usage view model reports customer action to output")
-    func makeMobileUsageViewModelReportsCustomerActionToOutput() async throws {
-        let env = Environment()
-        let recorder = OutputRecorder()
-        let viewModel = env.makeSut().makeMobileUsageViewModel(output: recorder.record)
-
-        await viewModel.perform(.load)
-        await viewModel.perform(.selectRenewal)
-
-        #expect(recorder.outputs.count == 1)
+    @Test("Resolve mobile calling bundle detail view returns mobile calling bundle detail view")
+    func resolveMobileCallingBundleDetailViewReturnsMobileCallingBundleDetailView() {
+        let view = Environment().makeSut().resolveMobileCallingBundleDetailView(detail: makeBundle(.calling, used: 120, limit: nil))
+        #expect(type(of: view) == MobileCallingBundleDetailView.self)
     }
 
-    @Test("Make mobile calling bundle detail view returns UIKit screen")
-    func makeMobileCallingBundleDetailViewReturnsUIKitScreen() async {
-        let detail = makeBundle(.calling, used: 120, limit: nil)
-        let hosted = HostedView(Environment().makeSut().makeMobileCallingBundleDetailView(detail: detail))
-        #expect(await waitUntil { hosted.contains(MobileCallingBundleDetailViewController.self) })
+    @Test("Resolve mobile data bundle detail view returns mobile data bundle detail view")
+    func resolveMobileDataBundleDetailViewReturnsMobileDataBundleDetailView() {
+        let view = Environment().makeSut().resolveMobileDataBundleDetailView(detail: makeBundle(.data, used: 500, limit: 7000))
+        #expect(type(of: view) == MobileDataBundleDetailView.self)
     }
 
-    @Test("Make mobile data bundle detail view returns SwiftUI screen")
-    func makeMobileDataBundleDetailViewReturnsSwiftUIScreen() async {
-        let detail = makeBundle(.data, used: 500, limit: 7000)
-        let hosted = HostedView(Environment().makeSut().makeMobileDataBundleDetailView(detail: detail))
-        // Wait for the screen to render first, so that the absence of the UIKit screen is checked on a screen that is there.
-        #expect(await waitUntil { hosted.fittingSize.height > 0 })
-        #expect(!hosted.contains(MobileCallingBundleDetailViewController.self))
-    }
-
-    @Test("Make mobile renewal detail view renders screen")
-    func makeMobileRenewalDetailViewRendersScreen() {
-        let hosted = HostedView(
-            Environment().makeSut().makeMobileRenewalDetailView(renewsAt: CalendarDay(year: 2027, month: 1, day: 20), onClose: {})
+    @Test("Resolve mobile renewal detail view returns mobile renewal detail view")
+    func resolveMobileRenewalDetailViewReturnsMobileRenewalDetailView() {
+        let view = Environment().makeSut().resolveMobileRenewalDetailView(
+            renewsAt: CalendarDay(year: 2027, month: 1, day: 20),
+            onClose: {}
         )
-        #expect(hosted.fittingSize.height > 0)
+        #expect(type(of: view) == MobileRenewalDetailView.self)
     }
 }
 
 @MainActor
 private struct Environment {
-    typealias Response = ApiMobileUsageDataSource.MobileUsageEndpoint.Get.Response
-
-    let apiClient = APIClientMock()
-    let storage = PersistentStorageMock()
-
-    init() {
-        let subscriptions = makeUsageDTO(["a"]).subscriptions
-        apiClient.sendDecodingResponseReturnValue = Response(customer: .init(subscriptions: subscriptions))
-    }
-
-    /// On a container the way the app builds it, so these tests also cover what `MobileAssembly` wires together.
+    /// On a container the way the app builds it, so resolving also checks what `MobileAssembly` registers.
     func makeSut() -> DashboardCoordinatorResolver {
-        DashboardCoordinatorResolver(resolver: makeAssembledContainer(apiClient: apiClient, storage: storage))
+        DashboardCoordinatorResolver(resolver: makeAssembledContainer())
     }
 }

@@ -3,18 +3,24 @@ import Swinject
 import SwiftUI
 
 public struct DashboardCoordinatorView: View {
-    private let coordinatorResolver: DashboardCoordinatorResolver
+    private let coordinatorResolver: any DashboardCoordinatorResolving
     @State private var navigator: Navigator<DashboardRoute>
     /// Held, not rebuilt in `body`: SwiftUI can evaluate `body` again, and a new view model would load from scratch.
     @State private var mobileUsageViewModel: MobileUsageViewModel
 
     /// - Parameter resolver: Resolves the Dashboard's registrations (see `DashboardAssembly`).
     public init(resolver: any Resolver) {
-        let navigator = Navigator<DashboardRoute>()
-        coordinatorResolver = DashboardCoordinatorResolver(resolver: resolver)
+        self.init(coordinatorResolver: DashboardCoordinatorResolver(resolver: resolver))
+    }
+
+    /// - Parameters:
+    ///   - coordinatorResolver: Gets the screens the coordinator shows.
+    ///   - navigator: What the coordinator navigates with; a test passes its own to see where the navigation leads.
+    init(coordinatorResolver: any DashboardCoordinatorResolving, navigator: Navigator<DashboardRoute> = Navigator()) {
+        self.coordinatorResolver = coordinatorResolver
         _navigator = State(initialValue: navigator)
         _mobileUsageViewModel = State(
-            initialValue: coordinatorResolver.makeMobileUsageViewModel { output in
+            initialValue: coordinatorResolver.resolveMobileUsageViewModel { output in
                 Self.handleMobileUsageOutputNavigation(output, using: navigator)
             }
         )
@@ -27,7 +33,7 @@ public struct DashboardCoordinatorView: View {
                 DashboardView { section in
                     switch section {
                     case .mobile:
-                        coordinatorResolver.makeMobileUsageView(viewModel: mobileUsageViewModel)
+                        coordinatorResolver.resolveMobileUsageView(viewModel: mobileUsageViewModel)
                     case .energy, .internetAndTV:
                         PlaceholderView()
                     }
@@ -38,18 +44,18 @@ public struct DashboardCoordinatorView: View {
     }
 
     @ViewBuilder
-    private func destination(for route: DashboardRoute) -> some View {
+    func destination(for route: DashboardRoute) -> some View {
         switch route {
         case .mobileBundleDetail(let bundle):
             switch bundle.bundleType {
             case .calling:
-                coordinatorResolver.makeMobileCallingBundleDetailView(detail: bundle)
+                coordinatorResolver.resolveMobileCallingBundleDetailView(detail: bundle)
             case .data:
-                coordinatorResolver.makeMobileDataBundleDetailView(detail: bundle)
+                coordinatorResolver.resolveMobileDataBundleDetailView(detail: bundle)
             }
             
         case .mobileRenewalDetail(let renewsAt):
-            coordinatorResolver.makeMobileRenewalDetailView(
+            coordinatorResolver.resolveMobileRenewalDetailView(
                 renewsAt: renewsAt,
                 onClose: { navigator.dismiss() }
             )
@@ -58,7 +64,7 @@ public struct DashboardCoordinatorView: View {
     
     /// Where what the user did on the mobile usage screen leads: a Bundle pushes its detail, the renewal opens over the
     /// whole Dashboard.
-    static func handleMobileUsageOutputNavigation(
+    private static func handleMobileUsageOutputNavigation(
         _ output: MobileUsageOutput,
         using navigator: Navigator<DashboardRoute>
     ) {
