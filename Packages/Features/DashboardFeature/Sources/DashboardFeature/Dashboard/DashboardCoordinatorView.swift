@@ -41,7 +41,13 @@ public struct DashboardCoordinatorView: View {
     private func destination(for route: DashboardRoute) -> some View {
         switch route {
         case .mobileBundleDetail(let bundle):
-            coordinatorResolver.makeMobileBundleDetailView(bundle: bundle)
+            switch bundle.bundleType {
+            case .calling:
+                coordinatorResolver.makeMobileCallingBundleDetailView(detail: bundle)
+            case .data:
+                coordinatorResolver.makeMobileDataBundleDetailView(detail: bundle)
+            }
+            
         case .mobileRenewalDetail(let renewsAt):
             coordinatorResolver.makeMobileRenewalDetailView(
                 renewsAt: renewsAt,

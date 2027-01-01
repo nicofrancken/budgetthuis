@@ -39,31 +39,15 @@ struct DashboardCoordinatorResolverTests {
 
     @Test("Make mobile calling bundle detail view returns UIKit screen")
     func makeMobileCallingBundleDetailViewReturnsUIKitScreen() async {
-        let detail = MobileBundleDetailModel(totalText: "120 MIN", days: [])
+        let detail = makeBundle(.calling, used: 120, limit: nil)
         let hosted = HostedView(Environment().makeSut().makeMobileCallingBundleDetailView(detail: detail))
         #expect(await waitUntil { hosted.contains(MobileCallingBundleDetailViewController.self) })
     }
 
     @Test("Make mobile data bundle detail view returns SwiftUI screen")
     func makeMobileDataBundleDetailViewReturnsSwiftUIScreen() async {
-        let detail = MobileBundleDetailModel(totalText: "500 MB", days: [])
+        let detail = makeBundle(.data, used: 500, limit: 7000)
         let hosted = HostedView(Environment().makeSut().makeMobileDataBundleDetailView(detail: detail))
-        // Wait for the screen to render first, so that the absence of the UIKit screen is checked on a screen that is there.
-        #expect(await waitUntil { hosted.fittingSize.height > 0 })
-        #expect(!hosted.contains(MobileCallingBundleDetailViewController.self))
-    }
-
-    @Test("Make mobile bundle detail view with calling bundle returns UIKit screen")
-    func makeMobileBundleDetailViewWithCallingBundleReturnsUIKitScreen() async {
-        let bundle = makeBundle(.calling, used: 120, limit: nil)
-        let hosted = HostedView(Environment().makeSut().makeMobileBundleDetailView(bundle: bundle))
-        #expect(await waitUntil { hosted.contains(MobileCallingBundleDetailViewController.self) })
-    }
-
-    @Test("Make mobile bundle detail view with data bundle returns SwiftUI screen")
-    func makeMobileBundleDetailViewWithDataBundleReturnsSwiftUIScreen() async {
-        let bundle = makeBundle(.data, used: 500, limit: 7000)
-        let hosted = HostedView(Environment().makeSut().makeMobileBundleDetailView(bundle: bundle))
         // Wait for the screen to render first, so that the absence of the UIKit screen is checked on a screen that is there.
         #expect(await waitUntil { hosted.fittingSize.height > 0 })
         #expect(!hosted.contains(MobileCallingBundleDetailViewController.self))

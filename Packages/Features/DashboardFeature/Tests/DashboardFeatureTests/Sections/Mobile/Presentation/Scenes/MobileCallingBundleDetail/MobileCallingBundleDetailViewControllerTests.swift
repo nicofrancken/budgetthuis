@@ -5,27 +5,25 @@ import UIKit
 
 @MainActor
 struct MobileCallingBundleDetailViewControllerTests {
-    private let detail = MobileBundleDetailModelMapper(locale: Locale(identifier: "nl_NL")).map(
-        makeBundle(.calling, used: 120, limit: nil, dailyUsage: [
-            MobileBundleDailyUsage(day: CalendarDay(year: 2027, month: 1, day: 3), used: 45),
-            MobileBundleDailyUsage(day: CalendarDay(year: 2027, month: 1, day: 4), used: 75),
-        ])
-    )
+    private let detail = makeBundle(.calling, used: 120, limit: nil, dailyUsage: [
+        MobileBundleDailyUsage(day: CalendarDay(year: 2027, month: 1, day: 3), used: 45),
+        MobileBundleDailyUsage(day: CalendarDay(year: 2027, month: 1, day: 4), used: 75),
+    ])
 
     @Test("Calling bundle detail with daily usage shows total and one row per day")
     func callingBundleDetailWithDailyUsageShowsTotalAndOneRowPerDay() {
         let texts = labels(in: Environment().makeSut(detail)).compactMap(\.text)
-        #expect(texts.contains(detail.totalText))
-        for day in detail.days {
-            #expect(texts.contains(day.dateText))
-            #expect(texts.contains(day.valueText))
+        #expect(texts.contains(detail.totalText()))
+        for day in detail.dailyUsageMostRecentFirst {
+            #expect(texts.contains(day.dateText()))
+            #expect(texts.contains(day.valueText(unit: detail.unit)))
         }
     }
 
-    @Test("Calling bundle detail with daily usage lists days in model order")
-    func callingBundleDetailWithDailyUsageListsDaysInModelOrder() {
-        let values = labels(in: Environment().makeSut(detail)).compactMap(\.text).filter { detail.days.map(\.valueText).contains($0) }
-        #expect(values == detail.days.map(\.valueText))
+    @Test("Calling bundle detail with daily usage lists days most recent first")
+    func callingBundleDetailWithDailyUsageListsDaysMostRecentFirst() {
+        let values = labels(in: Environment().makeSut(detail)).compactMap(\.text).filter { ["45 MIN", "75 MIN"].contains($0) }
+        #expect(values == ["75 MIN", "45 MIN"])
     }
 
     @Test("Calling bundle detail shows text without untranslated keys")
@@ -33,7 +31,7 @@ struct MobileCallingBundleDetailViewControllerTests {
         for text in labels(in: Environment().makeSut(detail)).compactMap(\.text) {
             #expect(!text.hasPrefix("detail."), "untranslated: \(text)")
         }
-        let empty = MobileBundleDetailModel(totalText: "0 MIN", days: [])
+        let empty = makeBundle(.calling, used: 0, limit: nil)
         for text in labels(in: Environment().makeSut(empty)).compactMap(\.text) {
             #expect(!text.hasPrefix("detail."), "untranslated: \(text)")
         }
@@ -41,7 +39,7 @@ struct MobileCallingBundleDetailViewControllerTests {
 
     @Test("Calling bundle detail without daily usage shows empty message instead of list")
     func callingBundleDetailWithoutDailyUsageShowsEmptyMessageInsteadOfList() {
-        let empty = MobileBundleDetailModel(totalText: "0 MIN", days: [])
+        let empty = makeBundle(.calling, used: 0, limit: nil)
         let texts = labels(in: Environment().makeSut(empty)).compactMap(\.text)
         #expect(texts.count == 2)
         #expect(!texts.contains("0 MIN"))
@@ -58,8 +56,8 @@ struct MobileCallingBundleDetailViewControllerTests {
     @Test("Calling bundle detail with daily usage exposes each row as one accessibility element")
     func callingBundleDetailWithDailyUsageExposesEachRowAsOneAccessibilityElement() {
         let spoken = accessibilityLabels(in: Environment().makeSut(detail).view)
-        for day in detail.days {
-            #expect(spoken.contains(day.accessibilityText))
+        for day in detail.dailyUsageMostRecentFirst {
+            #expect(spoken.contains(day.accessibilityText(unit: detail.unit)))
         }
     }
 
@@ -78,7 +76,7 @@ struct MobileCallingBundleDetailViewControllerTests {
 
 @MainActor
 private struct Environment {
-    func makeSut(_ detail: MobileBundleDetailModel) -> MobileCallingBundleDetailViewController {
+    func makeSut(_ detail: MobileBundle) -> MobileCallingBundleDetailViewController {
         let sut = MobileCallingBundleDetailViewController(detail: detail, theme: .standard)
         sut.loadViewIfNeeded()
         sut.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)

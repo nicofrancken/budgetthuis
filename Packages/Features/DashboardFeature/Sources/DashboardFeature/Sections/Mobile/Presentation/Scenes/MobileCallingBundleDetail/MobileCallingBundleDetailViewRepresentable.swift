@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Shows `MobileCallingBundleDetailViewController` inside SwiftUI.
 struct MobileCallingBundleDetailViewRepresentable: UIViewControllerRepresentable {
-    let detail: MobileBundleDetailModel
+    let detail: MobileBundle
     let theme: Theme
 
     func makeUIViewController(context: Context) -> MobileCallingBundleDetailViewController {

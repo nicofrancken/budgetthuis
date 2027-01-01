@@ -23,7 +23,7 @@ struct MobileRenewalDetailModelMapper {
     }
 
     /// The renewal countdown: "23 dagen", "1 dag", "Vandaag".
-    func countdownText(for renewsAt: CalendarDay) -> String {
+    private func countdownText(for renewsAt: CalendarDay) -> String {
         let days = renewsAt.days(from: now(), calendar: calendar)
         return days == 0 ? localized("renewal.today") : localized("renewal.days \(days)")
     }

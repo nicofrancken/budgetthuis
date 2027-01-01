@@ -6,23 +6,23 @@ import Localization
 /// The detail screen of a data Bundle: the total of its usage card and the usage per day that adds up to it.
 struct MobileDataBundleDetailView: View {
     @Environment(\.theme) private var theme
-    private let detail: MobileBundleDetailModel
+    private let detail: MobileBundle
 
-    init(detail: MobileBundleDetailModel) {
+    init(detail: MobileBundle) {
         self.detail = detail
     }
 
     var body: some View {
         ScrollView {
             VStack(spacing: theme.spacing.l) {
-                if detail.days.isEmpty {
+                if detail.dailyUsage.isEmpty {
                     MessageCard(
                         systemImage: "cellularbars",
                         title: localized("detail.empty.title"),
                         message: localized("detail.empty.message")
                     )
                 } else {
-                    InfoTile(title: localized("detail.total"), value: detail.totalText, systemImage: "cellularbars")
+                    InfoTile(title: localized("detail.total"), value: detail.totalText(), systemImage: "cellularbars")
                     days
                 }
             }
@@ -34,20 +34,21 @@ struct MobileDataBundleDetailView: View {
     }
 
     private var days: some View {
-        VStack(spacing: 0) {
-            ForEach(detail.days) { day in
+        let days = detail.dailyUsageMostRecentFirst
+        return VStack(spacing: 0) {
+            ForEach(days) { day in
                 HStack {
-                    Text(day.dateText)
+                    Text(day.dateText())
                     Spacer()
-                    Text(day.valueText)
+                    Text(day.valueText(unit: detail.unit))
                 }
                 .textStyle(theme.typography.label)
                 .foregroundStyle(theme.colors.textPrimary)
                 .padding(.vertical, theme.spacing.s)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(day.accessibilityText)
+                .accessibilityLabel(day.accessibilityText(unit: detail.unit))
 
-                if day.id != detail.days.last?.id {
+                if day.id != days.last?.id {
                     Divider()
                 }
             }

@@ -6,9 +6,9 @@ import SwiftUI
 /// be pushed on the navigation stack.
 struct MobileCallingBundleDetailView: View {
     @Environment(\.theme) private var theme
-    private let detail: MobileBundleDetailModel
+    private let detail: MobileBundle
 
-    init(detail: MobileBundleDetailModel) {
+    init(detail: MobileBundle) {
         self.detail = detail
     }
 

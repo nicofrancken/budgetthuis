@@ -27,7 +27,7 @@ struct MobileUsageModelMapper {
                 id: selected.id,
                 phoneNumber: displayPhoneNumber(selected.msisdn),
                 sections: sections(for: selected),
-                renewalText: renewalMapper.countdownText(for: selected.renewsAt)
+                renewalText: renewalMapper.map(renewsAt: selected.renewsAt).countdownText
             )
         )
     }

@@ -5,24 +5,20 @@ import Testing
 struct MobileDataBundleDetailViewTests {
     @Test("Data bundle detail with daily usage renders content")
     func dataBundleDetailWithDailyUsageRendersContent() {
-        let hosted = HostedView(Environment().makeSut(MobileBundleDetailModel(totalText: "500 MB", days: [day("2027-01-03", "500 MB")])))
+        let hosted = HostedView(Environment().makeSut(makeBundle(.data, used: 500, limit: 7000, dailyUsage: [MobileBundleDailyUsage(day: CalendarDay(year: 2027, month: 1, day: 3), used: 500)])))
         #expect(hosted.fittingSize.height > 0)
     }
 
     @Test("Data bundle detail without daily usage renders content")
     func dataBundleDetailWithoutDailyUsageRendersContent() {
-        let hosted = HostedView(Environment().makeSut(MobileBundleDetailModel(totalText: "500 MB", days: [])))
+        let hosted = HostedView(Environment().makeSut(makeBundle(.data, used: 500, limit: 7000)))
         #expect(hosted.fittingSize.height > 0)
-    }
-
-    private func day(_ id: String, _ valueText: String) -> MobileBundleDetailModel.Day {
-        MobileBundleDetailModel.Day(id: id, dateText: "ma 3 jan", valueText: valueText, accessibilityText: "maandag 3 januari, \(valueText)")
     }
 }
 
 @MainActor
 private struct Environment {
-    func makeSut(_ detail: MobileBundleDetailModel) -> MobileDataBundleDetailView {
+    func makeSut(_ detail: MobileBundle) -> MobileDataBundleDetailView {
         MobileDataBundleDetailView(detail: detail)
     }
 }

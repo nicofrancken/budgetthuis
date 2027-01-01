@@ -5,9 +5,9 @@ import Testing
 struct MobileCallingBundleDetailViewTests {
     @Test("Calling bundle detail view shows UIKit screen with total of bundle")
     func callingBundleDetailViewShowsUIKitScreenWithTotalOfBundle() async {
-        let detail = MobileBundleDetailModel(totalText: "120 MIN", days: [
-            MobileBundleDetailModel.Day(id: "2027-01-04", dateText: "ma 4 jan", valueText: "75 MIN", accessibilityText: "maandag 4 januari, 75 MIN"),
-            MobileBundleDetailModel.Day(id: "2027-01-03", dateText: "zo 3 jan", valueText: "45 MIN", accessibilityText: "zondag 3 januari, 45 MIN"),
+        let detail = makeBundle(.calling, used: 120, limit: nil, dailyUsage: [
+            MobileBundleDailyUsage(day: CalendarDay(year: 2027, month: 1, day: 3), used: 45),
+            MobileBundleDailyUsage(day: CalendarDay(year: 2027, month: 1, day: 4), used: 75),
         ])
         let hosted = HostedView(Environment().makeSut(detail))
         #expect(await waitUntil { hosted.contains(MobileCallingBundleDetailViewController.self) })
@@ -17,7 +17,7 @@ struct MobileCallingBundleDetailViewTests {
 
 @MainActor
 private struct Environment {
-    func makeSut(_ detail: MobileBundleDetailModel) -> MobileCallingBundleDetailView {
+    func makeSut(_ detail: MobileBundle) -> MobileCallingBundleDetailView {
         MobileCallingBundleDetailView(detail: detail)
     }
 }

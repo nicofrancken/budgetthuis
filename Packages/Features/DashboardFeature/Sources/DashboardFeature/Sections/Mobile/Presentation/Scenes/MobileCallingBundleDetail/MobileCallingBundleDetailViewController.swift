@@ -8,7 +8,7 @@ import UIKit
 /// to it. The cards are built here from the design system's tokens (colours, spacing, radius); the design system's own
 /// components are SwiftUI and are not used.
 final class MobileCallingBundleDetailViewController: UIViewController {
-    private let detail: MobileBundleDetailModel
+    private let detail: MobileBundle
     private let theme: Theme
 
     private let scrollView = UIScrollView()
@@ -16,7 +16,7 @@ final class MobileCallingBundleDetailViewController: UIViewController {
 
     /// - Parameter theme: The design system's tokens. UIKit cannot read the SwiftUI environment, so the caller passes the
     ///   theme it reads there.
-    init(detail: MobileBundleDetailModel, theme: Theme) {
+    init(detail: MobileBundle, theme: Theme) {
         self.detail = detail
         self.theme = theme
         super.init(nibName: nil, bundle: nil)
@@ -33,7 +33,7 @@ final class MobileCallingBundleDetailViewController: UIViewController {
 
         configureLayout()
 
-        if detail.days.isEmpty {
+        if detail.dailyUsage.isEmpty {
             stackView.addArrangedSubview(makeCard(makeEmptyContent()))
         } else {
             stackView.addArrangedSubview(makeCard(makeTotalContent()))
@@ -98,7 +98,7 @@ final class MobileCallingBundleDetailViewController: UIViewController {
         icon.setContentHuggingPriority(.required, for: .horizontal)
         icon.setContentCompressionResistancePriority(.required, for: .horizontal)
 
-        let value = makeLabel(detail.totalText, style: .title2, weight: .heavy, width: .condensed)
+        let value = makeLabel(detail.totalText(), style: .title2, weight: .heavy, width: .condensed)
         let valueRow = UIStackView(arrangedSubviews: [icon, value])
         valueRow.axis = .horizontal
         valueRow.alignment = .center
@@ -109,7 +109,7 @@ final class MobileCallingBundleDetailViewController: UIViewController {
         content.alignment = .leading
         content.spacing = theme.spacing.s
         content.isAccessibilityElement = true
-        content.accessibilityLabel = "\(title.text ?? ""), \(detail.totalText)"
+        content.accessibilityLabel = "\(title.text ?? ""), \(detail.totalText())"
         return content
     }
 
@@ -118,7 +118,7 @@ final class MobileCallingBundleDetailViewController: UIViewController {
         content.axis = .vertical
         content.spacing = theme.spacing.s
 
-        for (index, day) in detail.days.enumerated() {
+        for (index, day) in detail.dailyUsageMostRecentFirst.enumerated() {
             if index > 0 {
                 content.addArrangedSubview(makeSeparator())
             }
@@ -127,9 +127,9 @@ final class MobileCallingBundleDetailViewController: UIViewController {
         return content
     }
 
-    private func makeRow(for day: MobileBundleDetailModel.Day) -> UIView {
-        let date = makeLabel(day.dateText, style: .body)
-        let value = makeLabel(day.valueText, style: .body)
+    private func makeRow(for day: MobileBundleDailyUsage) -> UIView {
+        let date = makeLabel(day.dateText(), style: .body)
+        let value = makeLabel(day.valueText(unit: detail.unit), style: .body)
         value.textAlignment = .right
         value.setContentHuggingPriority(.required, for: .horizontal)
         value.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -139,7 +139,7 @@ final class MobileCallingBundleDetailViewController: UIViewController {
         row.alignment = .firstBaseline
         row.spacing = theme.spacing.s
         row.isAccessibilityElement = true
-        row.accessibilityLabel = day.accessibilityText
+        row.accessibilityLabel = day.accessibilityText(unit: detail.unit)
         return row
     }
 

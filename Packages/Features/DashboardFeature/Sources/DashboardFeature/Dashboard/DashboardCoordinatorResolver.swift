@@ -12,9 +12,6 @@ final class DashboardCoordinatorResolver {
         self.resolver = resolver
     }
 
-    /// The view model of the mobile usage overview. It has to outlive the overview (the Dashboard switches between its
-    /// Sections), so the caller holds on to it.
-    /// - Parameter output: Called with what the user did. The caller decides where that leads.
     func makeMobileUsageViewModel(output: @escaping (MobileUsageOutput) -> Void) -> MobileUsageViewModel {
         MobileUsageViewModel(repository: resolver.require((any MobileUsageRepository).self), output: output)
     }
@@ -23,22 +20,11 @@ final class DashboardCoordinatorResolver {
         MobileUsageView(viewModel: viewModel)
     }
 
-    /// The detail of a Bundle: the screen follows the Bundle's type. The text is made here, when the screen opens, so the
-    /// screens only lay out what they are given.
-    @ViewBuilder
-    func makeMobileBundleDetailView(bundle: MobileBundle) -> some View {
-        let detail = MobileBundleDetailModelMapper().map(bundle)
-        switch bundle.bundleType {
-        case .calling: makeMobileCallingBundleDetailView(detail: detail)
-        case .data: makeMobileDataBundleDetailView(detail: detail)
-        }
-    }
-
-    func makeMobileCallingBundleDetailView(detail: MobileBundleDetailModel) -> MobileCallingBundleDetailView {
+    func makeMobileCallingBundleDetailView(detail: MobileBundle) -> MobileCallingBundleDetailView {
         MobileCallingBundleDetailView(detail: detail)
     }
 
-    func makeMobileDataBundleDetailView(detail: MobileBundleDetailModel) -> MobileDataBundleDetailView {
+    func makeMobileDataBundleDetailView(detail: MobileBundle) -> MobileDataBundleDetailView {
         MobileDataBundleDetailView(detail: detail)
     }
 
